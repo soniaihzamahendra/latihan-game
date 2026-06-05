@@ -1,0 +1,85 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class TopDown : MonoBehaviour
+{
+    //gerak input system
+    [SerializeField] private float speed = 3f;
+    private Vector2 moveInput;
+    private Rigidbody2D rb;
+
+    //cursor
+    private Vector2 lookInput;
+    
+
+    // tembak
+    [SerializeField] private GameObject peluru;
+    [SerializeField] private Transform peluruPoint;
+
+    //animasi
+    private Animator anim;
+    [SerializeField] private Animator legAnim;   
+    [SerializeField] private Animator shootAnim;
+
+    private void Start()
+    {
+       //gerak
+        rb = GetComponent<Rigidbody2D>();
+
+        //animasi
+        anim = GetComponentInChildren<Animator>();
+    }
+    private void Update()
+    {
+        //cursor
+        Vector3 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector2 dir = mousePos - transform.position;
+
+        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+
+        transform.rotation = Quaternion.Euler(0, 0, angle - -90f);
+
+        //tembak
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            Shoot();
+        }
+
+        //animasi kaki
+        anim.SetFloat("speed", moveInput.magnitude);
+    }
+
+    //gerak
+    public void OnMove(InputAction.CallbackContext context)
+    {
+        moveInput = context.ReadValue<Vector2>();
+    }
+    private void FixedUpdate()
+    {
+        rb.velocity = moveInput * speed;
+    }
+
+    //cursor
+    public void OnLook(InputAction.CallbackContext context)
+    {
+        lookInput = context.ReadValue<Vector2>();
+    }
+
+    //tembak
+    private void Shoot()
+    {
+        if (shootAnim != null)
+        {
+            shootAnim.SetTrigger("isShooting");
+        }
+
+        if (peluru != null && peluruPoint != null)
+        {
+            Instantiate(peluru, peluruPoint.position, peluruPoint.rotation);
+        }
+    }
+}
+
+//tempel di player dan player health
